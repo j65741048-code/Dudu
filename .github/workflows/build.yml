@@ -2274,6 +2274,7 @@ jobs:
               c.filter(ImageFilter.GaussianBlur(6)).save(A + '/Data/Textures/cloud_%d.png' % (i + 1))
           print('assets generated')
           EOF
+          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
           python3 gen_assets.py "$P/assets"
           cat > icon.py <<'EOF'
           import sys, os, glob
@@ -2325,7 +2326,6 @@ jobs:
               img.resize((size, size), Image.LANCZOS).save(os.path.join(folder, 'ic_launcher.png'))
           print('icon done')
           EOF
-          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
           python3 icon.py "$P/assets/Ships"
           echo "Project generated"
           ) 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
