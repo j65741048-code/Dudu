@@ -851,7 +851,7 @@ jobs:
                   for (int k = 0; k < toolBtns.length; k++) toolBtns[k].setAlpha(k == i ? 1f : 0.55f);
               }
 
-              @Override protected void onWindowFocusChanged(boolean f) {
+              @Override public void onWindowFocusChanged(boolean f) {
                   super.onWindowFocusChanged(f);
                   if (f) {
                       getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
