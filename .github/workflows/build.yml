@@ -15,7 +15,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          echo "24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
+          echo "84831b9409646a918e30573bab4c9c91346d8abd" >> "$ANDROID_HOME/licenses/android-sdk-license"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - uses: gradle/actions/setup-gradle@v3
         with:
@@ -1590,8 +1595,24 @@ jobs:
           EOT
           printf 'org.gradle.jvmargs=-Xmx3g\nandroid.useAndroidX=false\n' > gradle.properties
 
-      - name: Compile (fails the run if the code does not compile)
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Compile
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace --console=plain > build-log.txt 2>&1
+          code=$?
+          echo "gradle exit code: $code" >> build-log.txt
+          grep -nE "error:|FAILED|What went wrong|Exception|warning: \\[" build-log.txt > errors.txt
+          [ -s errors.txt ] || echo "No errors found" > errors.txt
+          exit $code
+
+      - name: Upload log files (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build-log.txt
+            errors.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
